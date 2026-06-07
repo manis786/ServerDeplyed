@@ -1,3 +1,4 @@
+import client from "../config/redis.js";
 import { errorRes, successRes } from "../libs/responseHandler.js";
 import Todos from "../models/todos.models.js";
 
@@ -6,6 +7,15 @@ import Todos from "../models/todos.models.js";
 
 const getAllTodos = async (req, res) => {
     try {
+
+        const cacheData = await client.get("todos")
+
+        if (cacheData){
+            console.log("Fetching Data from Cache")
+            successRes(res,200,true,"Data Fetched from Cache",todos)
+        }
+
+        console.log("Fetching Data from Database")
         const todos = await Todos.find()
         successRes(res, 200, true, "Todos Fetched", todos)
 
